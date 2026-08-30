@@ -79,7 +79,7 @@ export default function CustomerNavbar({
                     onClick={active === 'detail' ? onShopClick : onHomeClick}
                     className="text-display-lg font-display-lg tracking-tighter text-customer-primary"
                 >
-                    ESTHETIQUE
+                    RECYLCLE
                 </button>
                 {active === 'detail' ? (
                     <button

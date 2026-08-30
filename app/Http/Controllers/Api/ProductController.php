@@ -101,6 +101,7 @@ class ProductController extends Controller
         DB::transaction(function () use ($product, $data, $images, $variantImages, $variants): void {
             $product->update($data);
             $this->syncVariants($product, $variants, $variantImages);
+            $this->replaceImagesWhenUploaded($product, $images);
             $this->storeImages($product, $images);
         });
 
@@ -207,11 +208,32 @@ class ProductController extends Controller
 
             $keptVariantIds[] = $variantModel->id;
 
+            $this->replaceImagesWhenUploaded($product, $variantImages[$index] ?? [], $variantModel->id);
             $this->storeImages($product, $variantImages[$index] ?? [], $variantModel->id);
         }
 
         $product->variants()
             ->whereNotIn('id', $keptVariantIds)
+            ->delete();
+    }
+
+    /**
+     * @param  array<int, UploadedFile>  $images
+     */
+    private function replaceImagesWhenUploaded(Product $product, array $images, ?int $productVariantId = null): void
+    {
+        if ($images === []) {
+            return;
+        }
+
+        $existingImages = $product->images()
+            ->where('product_variant_id', $productVariantId)
+            ->get();
+
+        Storage::disk('public')->delete($existingImages->pluck('path')->all());
+
+        $product->images()
+            ->where('product_variant_id', $productVariantId)
             ->delete();
     }
 

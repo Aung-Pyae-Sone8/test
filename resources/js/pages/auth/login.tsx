@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
+import { Eye, EyeOff } from 'lucide-react';
 import {
     Card,
     CardContent,
@@ -16,13 +17,19 @@ import type { LaravelErrorResponse, User } from '@/types/types';
 type Props = {
     onLogin: (user: User) => void;
     onRegisterClick: () => void;
+    onForgotPasswordClick: () => void;
 };
 
 type LoginErrors = Partial<Record<'email' | 'password', string>>;
 
-export default function Login({ onLogin, onRegisterClick }: Props) {
+export default function Login({
+    onLogin,
+    onRegisterClick,
+    onForgotPasswordClick,
+}: Props) {
     const [email, setEmail] = useState('admin@boutique.test');
     const [password, setPassword] = useState('');
+    const [showPassword, setShowPassword] = useState(false);
     const [error, setError] = useState('');
     const [fieldErrors, setFieldErrors] = useState<LoginErrors>({});
     const [submitting, setSubmitting] = useState(false);
@@ -127,28 +134,60 @@ export default function Login({ onLogin, onRegisterClick }: Props) {
                             />
                         </div>
                         <div className="space-y-2">
-                            <label
-                                className="text-sm font-medium"
-                                htmlFor="password"
-                            >
-                                Password
-                            </label>
-                            <Input
-                                id="password"
-                                type="password"
-                                autoComplete="current-password"
-                                aria-invalid={Boolean(fieldErrors.password)}
-                                aria-describedby="login-password-error"
-                                className={errorBorder(fieldErrors.password)}
-                                value={password}
-                                onChange={(event) => {
-                                    setPassword(event.target.value);
-                                    setFieldErrors((current) => ({
-                                        ...current,
-                                        password: undefined,
-                                    }));
-                                }}
-                            />
+                            <div className="flex items-center justify-between gap-3">
+                                <label
+                                    className="text-sm font-medium"
+                                    htmlFor="password"
+                                >
+                                    Password
+                                </label>
+                                <Button
+                                    className="h-auto p-0 text-xs"
+                                    type="button"
+                                    variant="link"
+                                    onClick={onForgotPasswordClick}
+                                >
+                                    Forgot password?
+                                </Button>
+                            </div>
+                            <div className="relative">
+                                <Input
+                                    id="password"
+                                    type={showPassword ? 'text' : 'password'}
+                                    autoComplete="current-password"
+                                    aria-invalid={Boolean(fieldErrors.password)}
+                                    aria-describedby="login-password-error"
+                                    className={`pr-10 ${errorBorder(fieldErrors.password) ?? ''}`}
+                                    value={password}
+                                    onChange={(event) => {
+                                        setPassword(event.target.value);
+                                        setFieldErrors((current) => ({
+                                            ...current,
+                                            password: undefined,
+                                        }));
+                                    }}
+                                />
+                                <button
+                                    type="button"
+                                    onClick={() =>
+                                        setShowPassword((current) => !current)
+                                    }
+                                    className="absolute inset-y-0 right-0 flex items-center px-3 text-muted-foreground hover:text-foreground"
+                                    aria-label={
+                                        showPassword
+                                            ? 'Hide password'
+                                            : 'Show password'
+                                    }
+                                    aria-pressed={showPassword}
+                                    tabIndex={-1}
+                                >
+                                    {showPassword ? (
+                                        <EyeOff className="h-4 w-4" />
+                                    ) : (
+                                        <Eye className="h-4 w-4" />
+                                    )}
+                                </button>
+                            </div>
                             <FieldError
                                 id="login-password-error"
                                 message={fieldErrors.password}

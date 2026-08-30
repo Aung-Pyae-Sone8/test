@@ -2,6 +2,7 @@
 
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\ProductImage;
 use App\Models\ProductVariant;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -215,10 +216,16 @@ test('product updates can replace variant rows', function () {
     expect($product->variants()->where('sku', 'BTQ-NEW-L')->exists())->toBeTrue();
 });
 
-test('product updates can append uploaded images', function () {
+test('product updates replace uploaded product images', function () {
     Storage::fake('public');
 
     $product = Product::factory()->create();
+    $oldImage = ProductImage::factory()->for($product)->create([
+        'path' => "products/{$product->id}/old-main.jpg",
+        'original_name' => 'old-main.jpg',
+        'sort_order' => 1,
+    ]);
+    Storage::disk('public')->put($oldImage->path, 'old image');
 
     $response = $this->post(route('api.v1.products.update', $product), [
         '_method' => 'PUT',
@@ -246,5 +253,7 @@ test('product updates can append uploaded images', function () {
     $product->refresh();
 
     expect($product->images)->toHaveCount(1);
+    expect($product->images->first()->original_name)->toBe('detail.jpg');
+    Storage::disk('public')->assertMissing($oldImage->path);
     Storage::disk('public')->assertExists($product->images->first()->path);
 });

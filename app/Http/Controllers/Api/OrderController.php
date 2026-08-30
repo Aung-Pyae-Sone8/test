@@ -101,7 +101,7 @@ class OrderController extends Controller
 
     public function show(Order $order): OrderResource
     {
-        return OrderResource::make($order->load(['customer', 'items']));
+        return OrderResource::make($order->load(['customer', 'items', 'payment']));
     }
 
     public function update(Order $order): OrderResource
@@ -127,7 +127,7 @@ class OrderController extends Controller
             ));
         }
 
-        return OrderResource::make($order->load(['customer', 'items']));
+        return OrderResource::make($order->load(['customer', 'items', 'payment']));
     }
 
     public function destroy(Order $order): Response

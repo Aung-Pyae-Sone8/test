@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
+import { Eye, EyeOff } from 'lucide-react';
 import {
     Card,
     CardContent,
@@ -44,7 +45,10 @@ export default function Register({ onRegistered, onLoginClick }: Props) {
     const [country, setCountry] = useState('');
     const [gender, setGender] = useState('');
     const [password, setPassword] = useState('');
+    const [showPassword, setShowPassword] = useState(false);
     const [passwordConfirmation, setPasswordConfirmation] = useState('');
+    const [showPasswordConfirmation, setShowPasswordConfirmation] =
+        useState(false);
     const [error, setError] = useState('');
     const [fieldErrors, setFieldErrors] = useState<RegisterErrors>({});
     const [submitting, setSubmitting] = useState(false);
@@ -387,21 +391,50 @@ export default function Register({ onRegistered, onLoginClick }: Props) {
                                 >
                                     Password
                                 </label>
-                                <Input
-                                    id="register-password"
-                                    type="password"
-                                    autoComplete="new-password"
-                                    aria-invalid={Boolean(fieldErrors.password)}
-                                    aria-describedby="register-password-error"
-                                    className={errorBorder(
-                                        fieldErrors.password,
-                                    )}
-                                    value={password}
-                                    onChange={(event) => {
-                                        setPassword(event.target.value);
-                                        clearFieldError('password');
-                                    }}
-                                />
+                                <div className="relative">
+                                    <Input
+                                        id="register-password"
+                                        type={
+                                            showPassword ? 'text' : 'password'
+                                        }
+                                        autoComplete="new-password"
+                                        aria-invalid={Boolean(
+                                            fieldErrors.password,
+                                        )}
+                                        aria-describedby="register-password-error"
+                                        className={cn(
+                                            'pr-10',
+                                            errorBorder(fieldErrors.password),
+                                        )}
+                                        value={password}
+                                        onChange={(event) => {
+                                            setPassword(event.target.value);
+                                            clearFieldError('password');
+                                        }}
+                                    />
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            setShowPassword(
+                                                (current) => !current,
+                                            )
+                                        }
+                                        className="absolute inset-y-0 right-0 flex items-center px-3 text-muted-foreground hover:text-foreground"
+                                        aria-label={
+                                            showPassword
+                                                ? 'Hide password'
+                                                : 'Show password'
+                                        }
+                                        aria-pressed={showPassword}
+                                        tabIndex={-1}
+                                    >
+                                        {showPassword ? (
+                                            <EyeOff className="h-4 w-4" />
+                                        ) : (
+                                            <Eye className="h-4 w-4" />
+                                        )}
+                                    </button>
+                                </div>
                                 <FieldError
                                     id="register-password-error"
                                     message={fieldErrors.password}
@@ -414,25 +447,58 @@ export default function Register({ onRegistered, onLoginClick }: Props) {
                                 >
                                     Confirm password
                                 </label>
-                                <Input
-                                    id="register-password-confirmation"
-                                    type="password"
-                                    autoComplete="new-password"
-                                    aria-invalid={Boolean(
-                                        fieldErrors.passwordConfirmation,
-                                    )}
-                                    aria-describedby="register-password-confirmation-error"
-                                    className={errorBorder(
-                                        fieldErrors.passwordConfirmation,
-                                    )}
-                                    value={passwordConfirmation}
-                                    onChange={(event) => {
-                                        setPasswordConfirmation(
-                                            event.target.value,
-                                        );
-                                        clearFieldError('passwordConfirmation');
-                                    }}
-                                />
+                                <div className="relative">
+                                    <Input
+                                        id="register-password-confirmation"
+                                        type={
+                                            showPasswordConfirmation
+                                                ? 'text'
+                                                : 'password'
+                                        }
+                                        autoComplete="new-password"
+                                        aria-invalid={Boolean(
+                                            fieldErrors.passwordConfirmation,
+                                        )}
+                                        aria-describedby="register-password-confirmation-error"
+                                        className={cn(
+                                            'pr-10',
+                                            errorBorder(
+                                                fieldErrors.passwordConfirmation,
+                                            ),
+                                        )}
+                                        value={passwordConfirmation}
+                                        onChange={(event) => {
+                                            setPasswordConfirmation(
+                                                event.target.value,
+                                            );
+                                            clearFieldError(
+                                                'passwordConfirmation',
+                                            );
+                                        }}
+                                    />
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            setShowPasswordConfirmation(
+                                                (current) => !current,
+                                            )
+                                        }
+                                        className="absolute inset-y-0 right-0 flex items-center px-3 text-muted-foreground hover:text-foreground"
+                                        aria-label={
+                                            showPasswordConfirmation
+                                                ? 'Hide password'
+                                                : 'Show password'
+                                        }
+                                        aria-pressed={showPasswordConfirmation}
+                                        tabIndex={-1}
+                                    >
+                                        {showPasswordConfirmation ? (
+                                            <EyeOff className="h-4 w-4" />
+                                        ) : (
+                                            <Eye className="h-4 w-4" />
+                                        )}
+                                    </button>
+                                </div>
                                 <FieldError
                                     id="register-password-confirmation-error"
                                     message={fieldErrors.passwordConfirmation}

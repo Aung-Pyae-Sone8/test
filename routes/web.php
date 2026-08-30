@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\EmailOtpVerificationController;
+use App\Http\Controllers\Auth\PasswordResetOtpController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\CustomerCheckoutController;
 use App\Http\Controllers\CustomerOrderHistoryController;
@@ -15,6 +16,11 @@ Route::get('/app/user', fn (Request $request) => response()->json([
 ]))->name('app.user');
 
 Route::view('/', 'app')->name('home');
+
+Route::middleware(['guest', 'throttle:6,1'])->group(function (): void {
+    Route::post('/password/otp/send', [PasswordResetOtpController::class, 'send'])->name('password.otp.send');
+    Route::post('/password/otp/reset', [PasswordResetOtpController::class, 'reset'])->name('password.otp.reset');
+});
 
 Route::middleware(['auth', 'throttle:6,1'])->group(function (): void {
     Route::post('/email/otp/verify', [EmailOtpVerificationController::class, 'store'])->name('email.otp.verify');
@@ -48,6 +54,7 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::view('/admin/categories', 'app')->name('admin.categories');
     Route::view('/admin/customers', 'app')->name('admin.customers');
     Route::view('/admin/orders', 'app')->name('admin.orders');
+    Route::view('/admin/orders/{order}', 'app')->name('admin.orders.show');
     Route::view('/admin/payment-methods', 'app')->name('admin.payment-methods');
     Route::view('/admin/messages', 'app')->name('admin.messages');
 });

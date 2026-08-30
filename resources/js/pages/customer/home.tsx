@@ -369,7 +369,7 @@ function HomeFooter({
         <footer className="grid w-full grid-cols-1 gap-10 border-t border-customer-outline-variant/20 bg-customer-surface-container px-5 py-14 md:grid-cols-4 md:px-10 md:py-16">
             <div className="flex flex-col gap-6">
                 <span className="font-display-lg text-4xl tracking-tighter text-customer-primary">
-                    ESTHETIQUE
+                    RECYCLE
                 </span>
                 <p className="max-w-sm text-sm leading-6 text-customer-secondary">
                     Crafting the modern wardrobe with refined silhouettes,
@@ -433,7 +433,7 @@ function HomeFooter({
 
             <div className="flex flex-col gap-5 border-t border-customer-outline-variant/20 pt-6 md:col-span-4 md:flex-row md:items-center md:justify-between">
                 <p className="text-sm text-customer-secondary">
-                    © 2026 ESTHETIQUE. All rights reserved.
+                    © 2026 RECYCLE. All rights reserved.
                 </p>
                 <div className="flex flex-wrap gap-5 text-sm text-customer-secondary">
                     <button

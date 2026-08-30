@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Notifications\PasswordResetOtp;
 use App\Notifications\VerifyEmailOtp;
 use Database\Factories\UserFactory;
 use Illuminate\Auth\MustVerifyEmail as MustVerifyEmailBehavior;
@@ -31,6 +32,8 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property Carbon|null $email_verified_at
  * @property string|null $email_otp_code
  * @property Carbon|null $email_otp_expires_at
+ * @property string|null $password_reset_otp_code
+ * @property Carbon|null $password_reset_otp_expires_at
  * @property string $password
  * @property string|null $two_factor_secret
  * @property string|null $two_factor_recovery_codes
@@ -39,8 +42,8 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['name', 'first_name', 'last_name', 'email', 'phone', 'address', 'gender', 'role', 'password', 'email_otp_code', 'email_otp_expires_at'])]
-#[Hidden(['password', 'email_otp_code', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
+#[Fillable(['name', 'first_name', 'last_name', 'email', 'phone', 'address', 'gender', 'role', 'password', 'email_otp_code', 'email_otp_expires_at', 'password_reset_otp_code', 'password_reset_otp_expires_at'])]
+#[Hidden(['password', 'email_otp_code', 'password_reset_otp_code', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
@@ -77,6 +80,19 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         $this->notify(new VerifyEmailOtp($code, $expiresAt));
     }
 
+    public function sendPasswordResetOtpNotification(): void
+    {
+        $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+        $expiresAt = now()->addMinutes(10);
+
+        $this->forceFill([
+            'password_reset_otp_code' => Hash::make($code),
+            'password_reset_otp_expires_at' => $expiresAt,
+        ])->save();
+
+        $this->notify(new PasswordResetOtp($code, $expiresAt));
+    }
+
     /**
      * Get the attributes that should be cast.
      *
@@ -87,6 +103,7 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         return [
             'email_verified_at' => 'datetime',
             'email_otp_expires_at' => 'datetime',
+            'password_reset_otp_expires_at' => 'datetime',
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
         ];

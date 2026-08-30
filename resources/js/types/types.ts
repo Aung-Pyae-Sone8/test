@@ -32,6 +32,7 @@ export type Order = {
     status: string;
     payment_status: string;
     payment_method?: string | null;
+    notes?: string | null;
     total: number;
     subtotal?: number;
     discount?: number;
@@ -242,6 +243,7 @@ export type Screen =
     | 'categories'
     | 'customers'
     | 'orders'
+    | 'adminOrderDetail'
     | 'paymentMethods'
     | 'customer'
     | 'customerShop'

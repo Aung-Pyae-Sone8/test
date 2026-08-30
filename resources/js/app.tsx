@@ -31,6 +31,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { initializeTheme } from '@/hooks/use-appearance';
 import AdminMessages from '@/pages/admin/messages';
+import AdminOrderDetail from '@/pages/admin/order-detail';
 import Products from '@/pages/admin/products';
 import Orders from '@/pages/admin/orders';
 import PaymentMethods from '@/pages/admin/payment-methods';
@@ -63,6 +64,7 @@ import OrdersTable from './components/orders-table';
 import { navItems, csrfToken, money } from './const/data';
 import Login from '@/pages/auth/login';
 import Register from '@/pages/auth/register';
+import ForgotPassword from '@/pages/auth/forgot-password';
 import VerifyEmailOtp from '@/pages/auth/verify-email-otp';
 import {
     cart as customerCart,
@@ -73,6 +75,7 @@ import {
     profile as customerProfile,
     shop as customerShop,
 } from '@/routes/customer';
+import { show as adminOrderShow } from '@/routes/admin/orders';
 import { show as customerOrderShow } from '@/routes/customer/orders';
 import {
     index as customersIndex,
@@ -100,6 +103,7 @@ const currentScreen = (): Screen => {
     if (path.includes('/admin/products')) return 'products';
     if (path.includes('/admin/categories')) return 'categories';
     if (path.includes('/admin/customers')) return 'customers';
+    if (path.includes('/admin/orders/')) return 'adminOrderDetail';
     if (path.includes('/admin/orders')) return 'orders';
     if (path.includes('/admin/payment-methods')) return 'paymentMethods';
     if (path.includes('/admin/messages')) return 'adminMessages';
@@ -107,8 +111,17 @@ const currentScreen = (): Screen => {
     return 'dashboard';
 };
 
-const currentAuthPath = () =>
-    window.location.pathname === '/register' ? '/register' : '/login';
+const currentAuthPath = () => {
+    if (window.location.pathname === '/register') {
+        return '/register';
+    }
+
+    if (window.location.pathname === '/forgot-password') {
+        return '/forgot-password';
+    }
+
+    return '/login';
+};
 
 const currentCustomerProductId = (): number | null => {
     const match = window.location.pathname.match(
@@ -124,6 +137,12 @@ const currentCustomerOrderId = (): number | null => {
     return match ? Number(match[1]) : null;
 };
 
+const currentAdminOrderId = (): number | null => {
+    const match = window.location.pathname.match(/^\/admin\/orders\/(\d+)/);
+
+    return match ? Number(match[1]) : null;
+};
+
 const App = () => {
     const [user, setUser] = useState<User | null>(null);
     const [checkingAuth, setCheckingAuth] = useState(true);
@@ -134,6 +153,9 @@ const App = () => {
     );
     const [customerOrderId, setCustomerOrderId] = useState<number | null>(
         currentCustomerOrderId,
+    );
+    const [adminOrderId, setAdminOrderId] = useState<number | null>(
+        currentAdminOrderId,
     );
     const [customerCartCount, setCustomerCartCount] = useState(cartItemCount);
 
@@ -149,6 +171,7 @@ const App = () => {
             setAuthPath(currentAuthPath());
             setCustomerProductId(currentCustomerProductId());
             setCustomerOrderId(currentCustomerOrderId());
+            setAdminOrderId(currentAdminOrderId());
         };
         window.addEventListener('popstate', onPopState);
 
@@ -200,7 +223,7 @@ const App = () => {
         setScreen(nextScreen);
     }
 
-    function navigateAuth(path: '/login' | '/register') {
+    function navigateAuth(path: '/login' | '/register' | '/forgot-password') {
         window.history.pushState({}, '', path);
         setAuthPath(path);
     }
@@ -245,6 +268,18 @@ const App = () => {
         setScreen('customerOrderDetail');
     }
 
+    function navigateAdminOrder(orderId: number) {
+        window.history.pushState({}, '', adminOrderShow.url(orderId));
+        setAdminOrderId(orderId);
+        setScreen('adminOrderDetail');
+    }
+
+    function navigateAdminOrders() {
+        window.history.pushState({}, '', '/admin/orders');
+        setAdminOrderId(null);
+        setScreen('orders');
+    }
+
     if (checkingAuth) {
         return <FullPageMessage title="Loading boutique admin" />;
     }
@@ -259,10 +294,17 @@ const App = () => {
             );
         }
 
+        if (authPath === '/forgot-password') {
+            return (
+                <ForgotPassword onLoginClick={() => navigateAuth('/login')} />
+            );
+        }
+
         return (
             <Login
                 onLogin={setUser}
                 onRegisterClick={() => navigateAuth('/register')}
+                onForgotPasswordClick={() => navigateAuth('/forgot-password')}
             />
         );
     }
@@ -456,7 +498,9 @@ const App = () => {
                             type="button"
                             onClick={() => navigate(item.screen)}
                             className={`flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm transition-colors ${
-                                screen === item.screen
+                                screen === item.screen ||
+                                (screen === 'adminOrderDetail' &&
+                                    item.screen === 'orders')
                                     ? 'bg-sidebar-accent text-sidebar-accent-foreground'
                                     : 'text-sidebar-foreground hover:bg-sidebar-accent'
                             }`}
@@ -484,7 +528,20 @@ const App = () => {
                     {screen === 'products' && <Products />}
                     {screen === 'categories' && <CategoriesScreen />}
                     {screen === 'customers' && <CustomersScreen />}
-                    {screen === 'orders' && <Orders />}
+                    {screen === 'orders' && (
+                        <Orders onOrderClick={navigateAdminOrder} />
+                    )}
+                    {screen === 'adminOrderDetail' &&
+                        (adminOrderId ? (
+                            <AdminOrderDetail
+                                key={adminOrderId}
+                                orderId={adminOrderId}
+                                onBackClick={navigateAdminOrders}
+                                onDeleted={navigateAdminOrders}
+                            />
+                        ) : (
+                            <Orders onOrderClick={navigateAdminOrder} />
+                        ))}
                     {screen === 'paymentMethods' && <PaymentMethods />}
                     {screen === 'adminMessages' && <AdminMessages />}
                 </main>
