@@ -52,9 +52,11 @@ type DashboardProps = {
     }>;
 };
 
-const money = new Intl.NumberFormat('en-US', {
+const money = new Intl.NumberFormat('my-MM', {
     style: 'currency',
-    currency: 'USD',
+    currency: 'MMK',
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
 });
 
 const statusTone: Record<string, 'default' | 'secondary' | 'outline' | 'destructive'> = {

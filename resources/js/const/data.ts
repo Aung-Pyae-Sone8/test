@@ -15,9 +15,11 @@ export const csrfToken = () => {
     );
 };
 
-export const money = new Intl.NumberFormat('en-US', {
+export const money = new Intl.NumberFormat('my-MM', {
     style: 'currency',
-    currency: 'USD',
+    currency: 'MMK',
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
 });
 
 export const statusTone: Record<
